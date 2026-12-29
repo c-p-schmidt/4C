@@ -12,6 +12,7 @@
 
 #include "4C_reduced_lung_dof_layout.hpp"
 #include "4C_reduced_lung_input.hpp"
+#include "4C_utils_function_of_time.hpp"
 
 #include <mpi.h>
 
@@ -42,7 +43,6 @@ namespace Core::LinAlg
 namespace Core::Utils
 {
   class FunctionManager;
-  class FunctionOfTime;
 }  // namespace Core::Utils
 
 namespace ReducedLung

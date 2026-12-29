@@ -54,6 +54,15 @@ As the name says, ``functiondefinition`` can be a function :math:`f`
 |FOURC| has its own function parser, which recognises variables, algebraic terms, brackets and a number of functions, namely the following: :math:`\mathrm{acos}, \mathrm{asin}, \mathrm{atan}`, :math:`\cos, \sin, \tan`, :math:`\cosh, \sinh, \tanh`, :math:`\exp, \log, \log10`, :math:`\mathrm{sqrt}`, :math:`\mathrm{heaviside}`, :math:`\mathrm{fabs}, \mathrm{atan2}`.
 Additionally, the constant :math:`pi` is known.
 
+Functions of a single scalar that is not time, for example the concentration- or temperature-dependent scaling of material parameters, are defined with ``SYMBOLIC_FUNCTION_OF_SCALAR``. The scalar argument is named :math:`s` in the expression:
+
+.. code-block:: yaml
+
+   FUNCT<n>:
+   - SYMBOLIC_FUNCTION_OF_SCALAR: "1.0 + 0.5*s^2"
+
+Such functions support first derivatives only and cannot use ``VARIABLE`` definitions.
+
 If the function cannot easily be given as a symbolic expression, the function may depend on additional user defined variables, which are given in the following way:
 
 .. code-block:: yaml

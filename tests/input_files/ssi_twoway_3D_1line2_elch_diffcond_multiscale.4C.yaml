@@ -84,7 +84,7 @@ FUNCT3:
   - SYMBOLIC_FUNCTION_OF_SPACE_TIME: "t*2.4e-1"
 FUNCT4:
   # conductivity as a function of concentration according to Goldin et al. 2012; 10.1016/j.electacta.2011.12.119
-  - SYMBOLIC_FUNCTION_OF_TIME: "1580.0*t*exp(0.85*t^1.4)"
+  - SYMBOLIC_FUNCTION_OF_SCALAR: "1580.0*s*exp(0.85*s^1.4)"
 RESULT DESCRIPTION:
   - SCATRA:
       DIS: "scatra"

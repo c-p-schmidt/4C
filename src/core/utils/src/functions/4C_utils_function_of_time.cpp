@@ -9,84 +9,15 @@
 
 #include "4C_io_input_parameter_container.hpp"
 #include "4C_utils_exceptions.hpp"
-#include "4C_utils_symbolic_expression.hpp"
 
+#include <algorithm>
+#include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
 FOUR_C_NAMESPACE_OPEN
 
-
-Core::Utils::SymbolicFunctionOfTime::SymbolicFunctionOfTime(
-    const std::vector<std::string>& expressions,
-    std::vector<std::shared_ptr<FunctionVariable>> variables)
-    : variables_(std::move(variables))
-{
-  for (const auto& expression : expressions)
-  {
-    {
-      auto symbolicexpression =
-          std::make_shared<Core::Utils::SymbolicExpression<double>>(expression);
-      expr_.push_back(symbolicexpression);
-    }
-  }
-}
-
-double Core::Utils::SymbolicFunctionOfTime::evaluate(
-    const double time, const std::size_t component) const
-{
-  std::map<std::string, double> variable_values;
-
-  variable_values.emplace("t", time);
-
-  for (const auto& variable : variables_)
-  {
-    variable_values.emplace(variable->name(), variable->value(time));
-  }
-
-  return expr_[component]->value(variable_values);
-}
-
-double Core::Utils::SymbolicFunctionOfTime::evaluate_derivative(
-    const double time, const std::size_t component) const
-{
-  using FirstDerivativeType = SymbolicExpression<double>::FirstDerivativeType;
-  std::map<std::string, FirstDerivativeType> variable_values;
-
-  // define FAD variables
-  // argument is only time
-  const int number_of_arguments = 1;
-  // we consider a function of the type F = F ( t, v1(t), ..., vn(t) )
-  const int fad_size = number_of_arguments + static_cast<int>(variables_.size());
-  FirstDerivativeType tfad(fad_size, 0, time);
-
-  std::vector<FirstDerivativeType> fadvectvars(variables_.size());
-  for (int i = 0; i < static_cast<int>(variables_.size()); ++i)
-  {
-    fadvectvars[i] =
-        FirstDerivativeType(fad_size, number_of_arguments + i, variables_[i]->value(time));
-    fadvectvars[i].val() = variables_[i]->value(time);
-  }
-
-  // set temporal variable
-  variable_values.emplace("t", tfad);
-
-  // set the values of the variables at time t
-  for (unsigned int i = 0; i < variables_.size(); ++i)
-  {
-    variable_values.emplace(variables_[i]->name(), fadvectvars[i]);
-  }
-
-  auto f_dfad = expr_[component]->first_derivative(variable_values);
-
-  double f_dt = f_dfad.dx(0);
-  for (int i = 0; i < static_cast<int>(variables_.size()); ++i)
-  {
-    f_dt += f_dfad.dx(number_of_arguments + i) * variables_[i]->time_derivative_value(time);
-  }
-
-  return f_dt;
-}
 
 std::shared_ptr<Core::Utils::FunctionOfTime> Core::Utils::try_create_function_of_time(
     const std::vector<Core::IO::InputParameterContainer>& parameters)

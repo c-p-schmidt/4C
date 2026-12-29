@@ -10,74 +10,46 @@
 
 #include "4C_config.hpp"
 
-#include "4C_utils_exceptions.hpp"
+#include "4C_io_input_parameter_container.hpp"
+#include "4C_utils_function_of_scalar.hpp"
 #include "4C_utils_functionvariables.hpp"
 
-#include <complex>
-#include <iostream>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 FOUR_C_NAMESPACE_OPEN
 
 namespace Core::Utils
 {
-  /*!
-   * \brief interface for time-dependent functions.
-   *
-   * It encodes potentially vector-valued functions \f$ y_i = f_i(t) \f$ which take a time value
-   * \f$ t \f$ and return the component \f$ y_i \f$ or its first derivative.
-
-   */
-  class FunctionOfTime
-  {
-   public:
-    /**
-     * Virtual destructor.
-     */
-    virtual ~FunctionOfTime() = default;
-
-    /**
-     * Evaluate the function for the given @p time and @p component.
-     */
-    [[nodiscard]] virtual double evaluate(double time, std::size_t component = 0) const = 0;
-
-    /**
-     * Evaluate the derivative of the function for the given @p time and @p component.
-     */
-    [[nodiscard]] virtual double evaluate_derivative(
-        double time, std::size_t component = 0) const = 0;
-  };
-
   /**
-   * @brief Function based on user-supplied expressions
+   * @brief Function of time based on user-supplied expressions
    *
-   * This class supports functions of type \f$ f( t, a_1(t), ..., a_k(t)) \f$, where
-   *  \f$ a_1(t), ..., a_k(t) \f$ are time-dependent FunctionVariable objects.
+   * This is a SymbolicFunctionOfScalar whose argument is the time `t`. Time-dependent
+   * FunctionVariable objects are evaluated at the time value.
    */
-  class SymbolicFunctionOfTime : public FunctionOfTime
+  class SymbolicFunctionOfTime : public SymbolicFunctionOfScalar
   {
    public:
     /**
-     * Create a SymbolicFunctionOfTime From a vector of @p expressions and a vector of @p variables.
+     * Create a SymbolicFunctionOfTime from a vector of @p expressions and a vector of @p variables.
      * Any time-dependent variables basing on the FunctionVariable must be passed in the @p
      * variables vector.
      */
     SymbolicFunctionOfTime(const std::vector<std::string>& expressions,
-        std::vector<std::shared_ptr<FunctionVariable>> variables);
-
-    [[nodiscard]] double evaluate(double time, std::size_t component = 0) const override;
-
-    [[nodiscard]] double evaluate_derivative(double time, std::size_t component = 0) const override;
-
-   private:
-    //! vector of parsed expressions
-    std::vector<std::shared_ptr<Core::Utils::SymbolicExpression<double>>> expr_;
-
-
-    //! vector of the function variables and all their definitions
-    std::vector<std::shared_ptr<FunctionVariable>> variables_;
+        std::vector<std::shared_ptr<FunctionVariable>> variables)
+        : SymbolicFunctionOfScalar(expressions, "t", std::move(variables))
+    {
+    }
   };
+
+  /**
+   * Functions of time are functions of the scalar time. The alias allows to name them as such at
+   * call sites. It is the same type as FunctionOfScalar, so both names can be used to query the
+   * same function from the FunctionManager.
+   */
+  using FunctionOfTime = FunctionOfScalar;
 
   //! create a vector function of time from multiple expressions
   std::shared_ptr<FunctionOfTime> try_create_function_of_time(

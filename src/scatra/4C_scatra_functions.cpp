@@ -69,10 +69,10 @@ FOUR_C_NAMESPACE_OPEN namespace
     {
       return create_scatra_function(container);
     }
-    return std::shared_ptr<Core::Utils::FunctionOfSpaceTime>(nullptr);
+    return {nullptr};
   }
 
-  std::shared_ptr<Core::Utils::FunctionOfTime> create_arrhenius_function(
+  std::shared_ptr<Core::Utils::FunctionOfScalar> create_arrhenius_function(
       const Core::IO::InputParameterContainer& container)
   {
     const auto input_container = container.group("ARRHENIUS_FUNCTION");
@@ -85,7 +85,7 @@ FOUR_C_NAMESPACE_OPEN namespace
   }
 
 
-  std::shared_ptr<Core::Utils::FunctionOfTime> try_create_arrhenius_function(
+  std::shared_ptr<Core::Utils::FunctionOfScalar> try_create_arrhenius_function(
       const std::vector<Core::IO::InputParameterContainer>& parameters)
   {
     if (parameters.size() != 1) return nullptr;
@@ -94,7 +94,7 @@ FOUR_C_NAMESPACE_OPEN namespace
     {
       return create_arrhenius_function(container);
     }
-    return std::shared_ptr<Core::Utils::FunctionOfTime>(nullptr);
+    return {nullptr};
   }
 
 
@@ -230,18 +230,26 @@ ScaTra::ArrheniusFunction::ArrheniusFunction(const ArrheniusParameters& paramete
 {
 }
 
-double ScaTra::ArrheniusFunction::evaluate(const double time, const std::size_t component) const
+double ScaTra::ArrheniusFunction::evaluate(
+    const double temperature, const std::size_t component) const
 {
-  // note that the time is the temperature
-  return std::exp(-parameters_.activation_energy / (parameters_.universal_gas_constant * time));
+  FOUR_C_ASSERT_ALWAYS(component == 0, "ArrheniusFunction only has one component.");
+  return std::exp(
+      -parameters_.activation_energy / (parameters_.universal_gas_constant * temperature));
 }
 
 double ScaTra::ArrheniusFunction::evaluate_derivative(
-    const double time, const std::size_t component) const
+    const double temperature, const int deriv_order, const std::size_t component) const
 {
-  // derivative with respect to time (temperature)
-  const double value = evaluate(time, component);
-  return value * parameters_.activation_energy / (parameters_.universal_gas_constant * time * time);
+  FOUR_C_ASSERT_ALWAYS(component == 0, "ArrheniusFunction only has one component.");
+  FOUR_C_ASSERT_ALWAYS(deriv_order == 1,
+      "ArrheniusFunction only supports first derivatives, but derivative order {} was requested.",
+      deriv_order);
+
+  // derivative with respect to the temperature
+  const double value = evaluate(temperature, component);
+  return value * parameters_.activation_energy /
+         (parameters_.universal_gas_constant * temperature * temperature);
 }
 
 

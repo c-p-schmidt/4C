@@ -45,11 +45,11 @@ namespace Core::Utils
   {
    public:
     /**
-     * ctor
+     * @brief constructor
      *
      * @param coefficients the coefficients of the monomials in ascending order
      */
-    FastPolynomialFunction(std::vector<double> coefficients);
+    explicit FastPolynomialFunction(std::vector<double> coefficients);
 
     /**
      * @brief Evaluate the polynomial.
@@ -57,17 +57,22 @@ namespace Core::Utils
      * This is the only supported evaluation call for this class
      *
      * @param argument point to evaluate
+     * @param component only component 0 exists; other values throw
      * @return value of the polynomial at @argument
      */
-    [[nodiscard]] double evaluate(const double argument) const override;
+    [[nodiscard]] double evaluate(
+        const double argument, const std::size_t component = 0) const override;
 
     /**
-     * Evaluate the @deriv_order derivative of polynomial.
+     * @brief Evaluate the @deriv_order derivative of polynomial.
      *
      * @param argument point to evaluate
+     * @param deriv_order the order of the derivative to evaluate
+     * @param component only component 0 exists; other values throw
      * @return value of @deriv_order derivative of polynomial at @argument
      */
-    [[nodiscard]] double evaluate_derivative(double argument, int deriv_order) const override;
+    [[nodiscard]] double evaluate_derivative(
+        double argument, int deriv_order, std::size_t component = 0) const override;
 
    private:
     //! internal polynomial representation
@@ -97,11 +102,12 @@ namespace Core::Utils
      *
      * @param[in] csv_file  absolute path to csv file
      */
-    CubicSplineFromCSV(const std::string& csv_file);
+    explicit CubicSplineFromCSV(const std::string& csv_file);
 
-    [[nodiscard]] double evaluate(double scalar) const override;
+    [[nodiscard]] double evaluate(double scalar, std::size_t component = 0) const override;
 
-    [[nodiscard]] double evaluate_derivative(double scalar, int deriv_order) const override;
+    [[nodiscard]] double evaluate_derivative(
+        double scalar, int deriv_order, std::size_t component = 0) const override;
 
    private:
     std::unique_ptr<Core::Utils::CubicSplineInterpolation> cubic_spline_;

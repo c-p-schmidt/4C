@@ -12,6 +12,7 @@
 #include "4C_io_input_spec_builders.hpp"
 #include "4C_utils_exceptions.hpp"
 #include "4C_utils_function.hpp"
+#include "4C_utils_function_of_scalar.hpp"
 #include "4C_utils_function_of_time.hpp"
 
 FOUR_C_NAMESPACE_OPEN
@@ -51,7 +52,8 @@ namespace
     std::vector<TypeErasedFunctionCreator> try_create_function_vector{
         wrap_function(Core::Utils::try_create_symbolic_function_of_anything),
         wrap_function(Core::Utils::try_create_symbolic_function_of_space_time),
-        wrap_function(Core::Utils::try_create_function_of_time)};
+        wrap_function(Core::Utils::try_create_function_of_time),
+        wrap_function(Core::Utils::try_create_symbolic_function_of_scalar)};
 
     for (const auto& try_create_function : try_create_function_vector)
     {
@@ -84,10 +86,20 @@ void Core::Utils::add_valid_builtin_functions(Core::Utils::FunctionManager& func
   auto spec = one_of({
       all_of({
           parameter<std::optional<int>>("COMPONENT"),
-          parameter<std::string>("SYMBOLIC_FUNCTION_OF_SPACE_TIME"),
+          parameter<std::string>("SYMBOLIC_FUNCTION_OF_SPACE_TIME",
+              {.description = "Symbolic function of space and/or time for evaluating expressions "
+                              "based on the space variables (x,y,z) and/or time variable (t)."}),
       }),
 
-      parameter<std::string>("SYMBOLIC_FUNCTION_OF_TIME"),
+      parameter<std::string>("SYMBOLIC_FUNCTION_OF_TIME",
+          {.description = "Symbolic function of time for evaluating expressions based on the time "
+                          "variable (t)."}),
+
+      parameter<std::string>("SYMBOLIC_FUNCTION_OF_SCALAR",
+          {.description = "A scalar-dependent symbolic function for evaluating expressions based "
+                          "on a scalar variable (s). The scalar variable s can e.g. represent a "
+                          "temperature, a concentration, or any other scalar quantity, depending "
+                          "on where in the code it is used."}),
 
       all_of({
           parameter<int>("VARIABLE"),
