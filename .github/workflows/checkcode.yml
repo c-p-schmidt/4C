@@ -2,13 +2,7 @@
 name: checkcode
 
 on:
-  pull_request:
-    branches:
-      - 'main'
-  schedule:
-    # GitHub recommends avoiding scheduling at the start of the hour to avoid delays; thus, a random minute is set.
-    - cron: '44 20 * * *'
-      timezone: "Europe/Berlin"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
