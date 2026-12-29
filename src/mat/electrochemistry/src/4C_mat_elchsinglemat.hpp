@@ -15,7 +15,7 @@
 
 namespace FourC::Core::Utils
 {
-  class FunctionOfTime;
+  class FunctionOfScalar;
 }
 FOUR_C_NAMESPACE_OPEN
 
@@ -52,21 +52,21 @@ namespace Mat
 
       //! gets the function defining the concentration scaling of the diffusion coefficient from the
       //! global problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime&
+      [[nodiscard]] const Core::Utils::FunctionOfScalar&
       diffusion_coefficient_concentration_scaling_funct();
 
       //! gets the function defining the temperature scaling of the diffusion coefficient from the
       //! global problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime&
+      [[nodiscard]] const Core::Utils::FunctionOfScalar&
       diffusion_coefficient_temperature_scaling_funct();
 
       //! gets the function defining the concentration scaling of the conductivity from the global
       //! problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime& conductivity_concentration_scaling_funct();
+      [[nodiscard]] const Core::Utils::FunctionOfScalar& conductivity_concentration_scaling_funct();
 
       //! gets the function defining the temperature scaling of the conductivity from the global
       //! problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime& conductivity_temperature_scaling_funct();
+      [[nodiscard]] const Core::Utils::FunctionOfScalar& conductivity_temperature_scaling_funct();
 
       //! @name parameters for abstract battery material
       ///@{
@@ -76,13 +76,13 @@ namespace Mat
       //! function number defining the optional concentration scaling of the diffusion coefficient
       const std::optional<int> diffusion_coefficient_concentration_scaling_funct_num_;
       //! function defining the optional concentration scaling of the diffusion coefficient
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           diffusion_coefficient_concentration_scaling_funct_{std::nullopt};
 
       //! function number defining the optional temperature scaling of the diffusion coefficient
       const std::optional<int> diffusion_coefficient_temperature_scaling_funct_num_;
       //! function defining the optional temperature scaling of the diffusion coefficient
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           diffusion_coefficient_temperature_scaling_funct_{std::nullopt};
 
       //! conductivity
@@ -91,13 +91,13 @@ namespace Mat
       //! function number defining the optional concentration scaling of the conductivity
       const std::optional<int> conductivity_concentration_scaling_funct_num_;
       //! function defining the optional concentration scaling of the conductivity
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           conductivity_concentration_scaling_funct_{std::nullopt};
 
       //! function number defining the optional temperature scaling of conductivity
       const std::optional<int> conductivity_temperature_scaling_funct_num_;
       //! function defining the optional temperature scaling of the conductivity
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           conductivity_temperature_scaling_funct_{std::nullopt};
       ///@}
     };  // class Mat::PAR::ElchSingleMat

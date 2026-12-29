@@ -30,7 +30,7 @@ namespace Mat
 
       //! gets the function defining the concentration scaling of the transference number from the
       //! global problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime&
+      [[nodiscard]] const Core::Utils::FunctionOfScalar&
       transference_number_concentration_scaling_funct();
 
       [[nodiscard]] bool has_transference_number_concentration_scaling() const
@@ -40,7 +40,7 @@ namespace Mat
 
       //! gets the function defining the concentration scaling of the thermodynamic factor from the
       //! global problem for the first call and returns it for all later calls
-      [[nodiscard]] const Core::Utils::FunctionOfTime&
+      [[nodiscard]] const Core::Utils::FunctionOfScalar&
       thermodynamic_factor_concentration_scaling_funct();
 
       [[nodiscard]] bool has_thermodynamic_factor_concentration_scaling() const
@@ -59,7 +59,7 @@ namespace Mat
       //! function number defining the optional concentration scaling of the transference number
       const std::optional<int> transference_number_concentration_scaling_funct_num_;
       //! function defining the optional concentration scaling of the transference number
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           transference_number_concentration_scaling_funct_{std::nullopt};
 
 
@@ -69,7 +69,7 @@ namespace Mat
       //! function number defining the optional concentration scaling of the thermodynamic factor
       const std::optional<int> thermodynamic_factor_concentration_scaling_funct_num_;
       //! function defining the optional concentration scaling of the thermodynamic factor
-      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfTime>>
+      std::optional<std::reference_wrapper<const Core::Utils::FunctionOfScalar>>
           thermodynamic_factor_concentration_scaling_funct_{std::nullopt};
       ///@}
 

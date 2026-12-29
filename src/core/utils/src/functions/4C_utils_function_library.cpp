@@ -84,14 +84,17 @@ Core::Utils::FastPolynomialFunction::FastPolynomialFunction(std::vector<double> 
 {
 }
 
-double Core::Utils::FastPolynomialFunction::evaluate(const double argument) const
+double Core::Utils::FastPolynomialFunction::evaluate(
+    const double argument, const std::size_t component) const
 {
+  FOUR_C_ASSERT_ALWAYS(component == 0, "FastPolynomialFunction only has one component.");
   return mypoly_.evaluate(argument);
 }
 
 double Core::Utils::FastPolynomialFunction::evaluate_derivative(
-    const double argument, const int deriv_order) const
+    const double argument, const int deriv_order, const std::size_t component) const
 {
+  FOUR_C_ASSERT_ALWAYS(component == 0, "FastPolynomialFunction only has one component.");
   return mypoly_.evaluate_derivative(argument, deriv_order);
 }
 
@@ -105,15 +108,18 @@ Core::Utils::CubicSplineFromCSV::CubicSplineFromCSV(const std::string& csv_file)
 }
 
 
-double Core::Utils::CubicSplineFromCSV::evaluate(const double scalar) const
+double Core::Utils::CubicSplineFromCSV::evaluate(
+    const double scalar, const std::size_t component) const
 {
+  FOUR_C_ASSERT_ALWAYS(component == 0, "CubicSplineFromCSV only has one component.");
   return cubic_spline_->evaluate(scalar);
 }
 
 
 double Core::Utils::CubicSplineFromCSV::evaluate_derivative(
-    const double scalar, const int deriv_order) const
+    const double scalar, const int deriv_order, const std::size_t component) const
 {
+  FOUR_C_ASSERT_ALWAYS(component == 0, "CubicSplineFromCSV only has one component.");
   return cubic_spline_->evaluate_derivative(scalar, deriv_order);
 }
 

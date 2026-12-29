@@ -34,7 +34,7 @@ Mat::PAR::Newman::Newman(const Core::Mat::PAR::Parameter::Data& matdata)
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime&
+const Core::Utils::FunctionOfScalar&
 Mat::PAR::Newman::transference_number_concentration_scaling_funct()
 {
   FOUR_C_ASSERT(has_transference_number_concentration_scaling(),
@@ -46,7 +46,7 @@ Mat::PAR::Newman::transference_number_concentration_scaling_funct()
   if (!transference_number_concentration_scaling_funct_.has_value())
   {
     transference_number_concentration_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             transference_number_concentration_scaling_funct_num_.value()));
   }
   return transference_number_concentration_scaling_funct_->get();
@@ -54,7 +54,7 @@ Mat::PAR::Newman::transference_number_concentration_scaling_funct()
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime&
+const Core::Utils::FunctionOfScalar&
 Mat::PAR::Newman::thermodynamic_factor_concentration_scaling_funct()
 {
   FOUR_C_ASSERT(has_thermodynamic_factor_concentration_scaling(),
@@ -66,7 +66,7 @@ Mat::PAR::Newman::thermodynamic_factor_concentration_scaling_funct()
   if (!thermodynamic_factor_concentration_scaling_funct_.has_value())
   {
     thermodynamic_factor_concentration_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             thermodynamic_factor_concentration_scaling_funct_num_.value()));
   }
   return thermodynamic_factor_concentration_scaling_funct_->get();
@@ -171,7 +171,7 @@ double Mat::Newman::compute_concentration_derivative_of_transference_number(
   // Computation of transference_number*transference_number'(c)
   return params_->transference_number_ *
          params_->transference_number_concentration_scaling_funct().evaluate_derivative(
-             concentration);
+             concentration, 1);
 }
 
 /*----------------------------------------------------------------------*/
@@ -204,7 +204,7 @@ double Mat::Newman::compute_concentration_derivative_of_thermodynamic_factor(
   // Computation of therm_fac*therm_fac'(c)
   return params_->thermodynamic_factor_ *
          params_->thermodynamic_factor_concentration_scaling_funct().evaluate_derivative(
-             concentration);
+             concentration, 1);
 }
 
 FOUR_C_NAMESPACE_CLOSE

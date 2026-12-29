@@ -23,7 +23,7 @@ Core::Utils::CubicSplineInterpolation::CubicSplineInterpolation(
   // safety checks
   if (x_.size() != a_.size())
     FOUR_C_THROW("Length of vectors provided to cubic spline interpolation must match!");
-  if (not std::is_sorted(x_.begin(), x_.end()))
+  if (not std::ranges::is_sorted(x_))
     FOUR_C_THROW("Data points must be sorted in ascending order!");
 
   // temp variables for solution of the linear system
@@ -73,7 +73,7 @@ double Core::Utils::CubicSplineInterpolation::evaluate(const double x) const
     FOUR_C_THROW("Sampling point x = {} lies outside sampling point range!", x);
 
   auto greater_equal_x = [x](const double val) { return val >= x; };
-  auto right_position = std::find_if(x_.begin(), x_.end(), greater_equal_x);
+  const auto right_position = std::ranges::find_if(x_, greater_equal_x);
   FOUR_C_ASSERT(right_position != x_.begin(), "Internal error.");
   // the left side of the sought interval is found by deleting 1
   const auto left_position = std::distance(x_.begin(), right_position) - 1;
@@ -92,7 +92,7 @@ double Core::Utils::CubicSplineInterpolation::evaluate_derivative(
     FOUR_C_THROW("Sampling point x = {} lies outside sampling point range!", x);
 
   auto greater_equal_x = [x](const double val) { return val >= x; };
-  auto right_position = std::find_if(x_.begin(), x_.end(), greater_equal_x);
+  const auto right_position = std::ranges::find_if(x_, greater_equal_x);
   FOUR_C_ASSERT(right_position != x_.begin(), "Internal error.");
   // the left side of the sought interval is found by deleting 1
   const auto left_position = std::distance(x_.begin(), right_position) - 1;
@@ -110,10 +110,12 @@ double Core::Utils::CubicSplineInterpolation::evaluate_derivative(
       const double delta_x = x - x_[left_position];
       return 2.0 * c_[left_position] + 6.0 * d_[left_position] * delta_x;
     }
+    default:
+    {
+      FOUR_C_THROW("Evaluation of {} derivative is not implemented for CubicSplineInterpolation",
+          deriv_order);
+    }
   }
-
-  FOUR_C_THROW(
-      "Evaluation of {} derivative is not implemented for CubicSplineInterpolation", deriv_order);
 }
 
 /*----------------------------------------------------------------------*/

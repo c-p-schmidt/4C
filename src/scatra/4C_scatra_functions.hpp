@@ -11,9 +11,8 @@
 #include "4C_config.hpp"
 
 #include "4C_utils_function.hpp"
-#include "4C_utils_function_of_time.hpp"
+#include "4C_utils_function_of_scalar.hpp"
 
-#include <cstdint>
 
 FOUR_C_NAMESPACE_OPEN
 
@@ -210,16 +209,18 @@ namespace ScaTra
    * @brief Arrhenius function exp(-Q/(R*T)) for temperature-dependent reaction rates using the
    * activation energy 'Q' and universal gas constant 'R'.
    *
-   * @note the 'time' is misused to communicate the temperature value
+   * The scalar argument of the function is the temperature T. Only first derivatives with respect
+   * to the temperature are supported.
    */
-  class ArrheniusFunction : public Core::Utils::FunctionOfTime
+  class ArrheniusFunction : public Core::Utils::FunctionOfScalar
   {
    public:
     explicit ArrheniusFunction(const ArrheniusParameters& parameters);
 
-    [[nodiscard]] double evaluate(double time, std::size_t component = 0) const override;
+    [[nodiscard]] double evaluate(double temperature, std::size_t component = 0) const override;
 
-    [[nodiscard]] double evaluate_derivative(double time, std::size_t component = 0) const override;
+    [[nodiscard]] double evaluate_derivative(
+        double temperature, int deriv_order, std::size_t component = 0) const override;
 
    private:
     const ArrheniusParameters parameters_;

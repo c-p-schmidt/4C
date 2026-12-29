@@ -33,7 +33,7 @@ Mat::PAR::ElchSingleMat::ElchSingleMat(const Core::Mat::PAR::Parameter::Data& ma
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime&
+const Core::Utils::FunctionOfScalar&
 Mat::PAR::ElchSingleMat::diffusion_coefficient_concentration_scaling_funct()
 {
   FOUR_C_ASSERT(has_diffusion_coefficient_concentration_scaling(),
@@ -45,7 +45,7 @@ Mat::PAR::ElchSingleMat::diffusion_coefficient_concentration_scaling_funct()
   if (!diffusion_coefficient_concentration_scaling_funct_.has_value())
   {
     diffusion_coefficient_concentration_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             diffusion_coefficient_concentration_scaling_funct_num_.value()));
   }
   return diffusion_coefficient_concentration_scaling_funct_->get();
@@ -53,7 +53,7 @@ Mat::PAR::ElchSingleMat::diffusion_coefficient_concentration_scaling_funct()
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime&
+const Core::Utils::FunctionOfScalar&
 Mat::PAR::ElchSingleMat::diffusion_coefficient_temperature_scaling_funct()
 {
   FOUR_C_ASSERT(has_diffusion_coefficient_temperature_scaling(),
@@ -65,7 +65,7 @@ Mat::PAR::ElchSingleMat::diffusion_coefficient_temperature_scaling_funct()
   if (!diffusion_coefficient_temperature_scaling_funct_.has_value())
   {
     diffusion_coefficient_temperature_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             diffusion_coefficient_temperature_scaling_funct_num_.value()));
   }
   return diffusion_coefficient_temperature_scaling_funct_->get();
@@ -73,7 +73,7 @@ Mat::PAR::ElchSingleMat::diffusion_coefficient_temperature_scaling_funct()
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime&
+const Core::Utils::FunctionOfScalar&
 Mat::PAR::ElchSingleMat::conductivity_concentration_scaling_funct()
 {
   FOUR_C_ASSERT(has_conductivity_concentration_scaling(),
@@ -85,7 +85,7 @@ Mat::PAR::ElchSingleMat::conductivity_concentration_scaling_funct()
   if (!conductivity_concentration_scaling_funct_.has_value())
   {
     conductivity_concentration_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             conductivity_concentration_scaling_funct_num_.value()));
   }
   return conductivity_concentration_scaling_funct_->get();
@@ -93,7 +93,8 @@ Mat::PAR::ElchSingleMat::conductivity_concentration_scaling_funct()
 
 /*----------------------------------------------------------------------*
  *----------------------------------------------------------------------*/
-const Core::Utils::FunctionOfTime& Mat::PAR::ElchSingleMat::conductivity_temperature_scaling_funct()
+const Core::Utils::FunctionOfScalar&
+Mat::PAR::ElchSingleMat::conductivity_temperature_scaling_funct()
 {
   FOUR_C_ASSERT(has_conductivity_temperature_scaling(),
       "You try to access the function defining the optional temperature scaling of the "
@@ -104,7 +105,7 @@ const Core::Utils::FunctionOfTime& Mat::PAR::ElchSingleMat::conductivity_tempera
   if (!conductivity_temperature_scaling_funct_.has_value())
   {
     conductivity_temperature_scaling_funct_.emplace(
-        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfTime>(
+        Global::Problem::instance()->function_by_id<Core::Utils::FunctionOfScalar>(
             conductivity_temperature_scaling_funct_num_.value()));
   }
   return conductivity_temperature_scaling_funct_->get();
@@ -170,7 +171,7 @@ double Mat::ElchSingleMat::compute_concentration_derivative_of_diffusion_coeffic
   double diffusion_coeff_conc_deriv =
       params_->diffusion_coefficient_ *
       params_->diffusion_coefficient_concentration_scaling_funct().evaluate_derivative(
-          concentration);
+          concentration, 1);
 
   // Computation of D*D'(c)*D(T)
   if (params_->has_diffusion_coefficient_temperature_scaling())
@@ -195,7 +196,8 @@ double Mat::ElchSingleMat::compute_temperature_derivative_of_diffusion_coefficie
   // Computation of D*D'(T)
   double diffusion_coeff_temp_deriv =
       params_->diffusion_coefficient_ *
-      params_->diffusion_coefficient_temperature_scaling_funct().evaluate_derivative(temperature);
+      params_->diffusion_coefficient_temperature_scaling_funct().evaluate_derivative(
+          temperature, 1);
 
   // Computation of D*D'(T)*D(c)
   if (params_->has_diffusion_coefficient_concentration_scaling())
@@ -243,7 +245,7 @@ double Mat::ElchSingleMat::compute_concentration_derivative_of_conductivity(
   // Computation of cond*cond'(c)
   double conductivity_conc_deriv =
       params_->conductivity_ *
-      params_->conductivity_concentration_scaling_funct().evaluate_derivative(concentration);
+      params_->conductivity_concentration_scaling_funct().evaluate_derivative(concentration, 1);
 
   // Computation of cond*cond'(c)*cond(T)
   if (params_->has_conductivity_temperature_scaling())
@@ -268,7 +270,7 @@ double Mat::ElchSingleMat::compute_temperature_derivative_of_conductivity(
   // Computation of cond*cond'(T)
   double conductivity_temp_deriv =
       params_->conductivity_ *
-      params_->conductivity_temperature_scaling_funct().evaluate_derivative(temperature);
+      params_->conductivity_temperature_scaling_funct().evaluate_derivative(temperature, 1);
 
   // Computation of cond*cond'(T)*cond(c)
   if (params_->has_conductivity_concentration_scaling())
